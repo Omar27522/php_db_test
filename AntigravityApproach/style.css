@@ -257,3 +257,12 @@ input[type="button"]:hover {
     color: var(--accent);
     text-align: center;
 }
+
+.email,
+.username {
+    overflow: auto;
+    padding-left: 2rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--bg-color);
+    scroll-behavior: smooth;
+}

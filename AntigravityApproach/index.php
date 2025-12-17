@@ -33,12 +33,12 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <body>
     <h1>Database</h1>
-    <section>
+    <!-- <section>
         <p>This file will edit, and delete database entries.</p>
         <p>Needed:</p>
         <ul>
-            <li>Edit Data</li>
-            <li>Delete Data</li>
+            <li>Edit Data -> 12/16/2025</li>
+            <li>Delete Data -> 12/16/2025</li>
             <li><del>do not accept empty data</del> -> 12/10/2025</li>
             <li><del>do not accept invalid email</del> -> 12/10/2025</li>
             <li>do not accept duplicate emails</li>
@@ -46,6 +46,9 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 -> 12/10/2025</li>
             <li>:) Data visualization</li>
         </ul>
+    </section> -->
+    <section>
+        <p>Today's Date: <?php echo date('D d M Y'); ?></p>
     </section>
 
 
@@ -85,7 +88,8 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     exit();
                 } else {
                     // Simple error handling for lecture purposes
-                    echo "<script>alert('Invalid Date provided for update');</script>";
+                    echo "<input type=\"button\" value=\"Something went wrong.\" onclick=\"history.back();\">";
+                    exit();
                 }
             }
             // ---------------------------------------
@@ -123,8 +127,8 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($users as $user) {
             echo '<div class="user-card">';
             echo '<div class="user-row"><span class="label">ID</span><span class="value">' . $user['key_id'] . '</span></div>';
-            echo '<div class="user-row"><span class="label">Username</span><span class="value">' . $user['username'] . '</span></div>';
-            echo '<div class="user-row"><span class="label">Email</span><span class="value">' . $user['email'] . '</span></div>';
+            echo '<div class="user-row"><span class="label">Username</span><span class="value username">' . $user['username'] . '</span></div>';
+            echo '<div class="user-row"><span class="label">Email</span><span class="value email">' . $user['email'] . '</span></div>';
             echo '<div class="user-actions"><button class="btn-edit" onclick="openEditModal(' . $user['key_id'] . ', \'' . htmlspecialchars($user['username']) . '\', \'' . htmlspecialchars($user['email']) . '\')">&#9998;</button><button class="btn-delete" onclick="openDeleteModal(' . $user['key_id'] . ')">&#10005;</button></div>';
             echo '</div>';
         }
@@ -177,74 +181,78 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <!-- The Javascript Brain -->
     <script>
-        // --- EDIT MODAL FUNCTIONS ---
-        function openEditModal(id, currentName, currentEmail) {
-            const modal = document.getElementById('edit-modal');
+    // --- EDIT MODAL FUNCTIONS ---
+    function openEditModal(id, currentName, currentEmail) {
+        const modal = document.getElementById('edit-modal');
 
-            // 1. Populate data
-            document.getElementById('edit-id').value = id;
-            document.getElementById('edit-name').value = currentName;
-            document.getElementById('edit-email').value = currentEmail;
+        // 1. Populate data
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-name').value = currentName;
+        document.getElementById('edit-email').value = currentEmail;
 
-            // 2. Show modal (add class for animation)
-            modal.style.display = 'flex';
-            // Small delay to allow display:flex to apply before opacity transition
-            setTimeout(() => {
-                modal.classList.add('active');
-            }, 10);
+        // 2. Show modal (add class for animation)
+        modal.style.display = 'flex';
+        // Small delay to allow display:flex to apply before opacity transition
+        setTimeout(() => {
+            modal.classList.add('active');
+        }, 10);
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('edit-modal');
+        modal.classList.remove('active');
+
+        // Wait for animation to finish before hiding
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+
+    // Close if clicked outside
+    document.getElementById('edit-modal').addEventListener('mousedown', function(e) {
+        if (e.target === this) {
+            closeEditModal();
         }
+    });
 
-        function closeEditModal() {
-            const modal = document.getElementById('edit-modal');
-            modal.classList.remove('active');
+    // --- DELETE MODAL FUNCTIONS ---
+    function openDeleteModal(id) {
+        const modal = document.getElementById('delete-modal');
+        document.getElementById('delete-id').value = id;
+        modal.style.display = 'flex';
+        setTimeout(() => {
+            modal.classList.add('active');
+        }, 10);
+    }
 
-            // Wait for animation to finish before hiding
-            setTimeout(() => {
-                modal.style.display = 'none';
-            }, 300);
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        modal.classList.remove('active');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+
+    document.getElementById('delete-modal').addEventListener('mousedown', function(e) {
+        if (e.target === this) {
+            closeDeleteModal();
         }
+    });
 
-        // Close if clicked outside
-        document.getElementById('edit-modal').addEventListener('mousedown', function (e) {
-            if (e.target === this) {
-                closeEditModal();
-            }
-        });
-
-        // --- DELETE MODAL FUNCTIONS ---
-        function openDeleteModal(id) {
-            const modal = document.getElementById('delete-modal');
-            document.getElementById('delete-id').value = id;
-            modal.style.display = 'flex';
-            setTimeout(() => { modal.classList.add('active'); }, 10);
+    // --- SCROLL PERSISTENCE ---
+    // 1. When the page loads, check if we have a saved position
+    document.addEventListener("DOMContentLoaded", function(event) {
+        var scrollpos = sessionStorage.getItem('scrollpos');
+        if (scrollpos) {
+            window.scrollTo(0, scrollpos);
+            sessionStorage.removeItem('scrollpos'); // Clear it so it doesn't stick forever
         }
+    });
 
-        function closeDeleteModal() {
-            const modal = document.getElementById('delete-modal');
-            modal.classList.remove('active');
-            setTimeout(() => { modal.style.display = 'none'; }, 300);
-        }
-
-        document.getElementById('delete-modal').addEventListener('mousedown', function (e) {
-            if (e.target === this) {
-                closeDeleteModal();
-            }
-        });
-
-        // --- SCROLL PERSISTENCE ---
-        // 1. When the page loads, check if we have a saved position
-        document.addEventListener("DOMContentLoaded", function(event) { 
-            var scrollpos = sessionStorage.getItem('scrollpos');
-            if (scrollpos) {
-                window.scrollTo(0, scrollpos);
-                sessionStorage.removeItem('scrollpos'); // Clear it so it doesn't stick forever
-            }
-        });
-
-        // 2. Before the page refreshes (like submitting a form), save the position
-        window.onbeforeunload = function(e) {
-            sessionStorage.setItem('scrollpos', window.scrollY);
-        };
+    // 2. Before the page refreshes (like submitting a form), save the position
+    window.onbeforeunload = function(e) {
+        sessionStorage.setItem('scrollpos', window.scrollY);
+    };
     </script>
 </body>
 
